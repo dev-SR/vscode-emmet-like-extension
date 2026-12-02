@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.1.5] — 2026-12-02
+
+- Recently used shows last **4** only
+
+## [0.1.4] — 2026-12-02
+
+- Recently used presets always appear first on `Alt+M` / Wrap ▾ (before Browse)
+- Preset lists always pin Recently used at the top
+
+## [0.1.3] — 2026-12-02
+
+- Status bar **Wrap ▾** when text is selected in Markdown / MDX
+- Lightbulb Code Actions for Wrap ▾ / Wrap Selection… / Wrap with Mark…
+- First-step menu: Markdown/HTML vs Custom Mark vs All presets (`Alt+M`)
+- Settings: `wrapSelection.showStatusBar`, `wrapSelection.showCodeActions`
+
 ## [Unreleased]
 
 - Custom `<Mark>` presets are standalone — removed `Mark+Bold`, `Mark+Italic`, and `Mark+Underline`; only native `<mark>` composes with other native formats

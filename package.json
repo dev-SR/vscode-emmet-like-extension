@@ -2,7 +2,7 @@
   "name": "wrap-selection-presets",
   "displayName": "Wrap Selection Presets",
   "description": "Wrap selection with markdown / Mark presets",
-  "version": "0.1.2",
+  "version": "0.1.5",
   "publisher": "local",
   "private": true,
   "engines": {
@@ -13,8 +13,11 @@
     "Other"
   ],
   "activationEvents": [
+    "onLanguage:markdown",
+    "onLanguage:mdx",
     "onCommand:wrapSelection.wrap",
-    "onCommand:wrapSelection.wrapMark"
+    "onCommand:wrapSelection.wrapMark",
+    "onCommand:wrapSelection.wrapMenu"
   ],
   "main": "./out/extension.js",
   "contributes": {
@@ -26,11 +29,15 @@
       {
         "command": "wrapSelection.wrapMark",
         "title": "Wrap with Mark…"
+      },
+      {
+        "command": "wrapSelection.wrapMenu",
+        "title": "Wrap ▾ (Markdown / HTML / Mark)…"
       }
     ],
     "keybindings": [
       {
-        "command": "wrapSelection.wrap",
+        "command": "wrapSelection.wrapMenu",
         "key": "alt+m",
         "when": "editorTextFocus && editorHasSelection"
       }
@@ -38,15 +45,30 @@
     "menus": {
       "editor/context": [
         {
+          "command": "wrapSelection.wrapMenu",
+          "group": "1_modification",
+          "when": "editorHasSelection && (editorLangId == markdown || editorLangId == mdx)"
+        },
+        {
           "command": "wrapSelection.wrap",
           "group": "1_modification",
-          "when": "editorHasSelection"
+          "when": "editorHasSelection && editorLangId != markdown && editorLangId != mdx"
         }
       ]
     },
     "configuration": {
       "title": "Wrap Selection Presets",
       "properties": {
+        "wrapSelection.showStatusBar": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show a Wrap ▾ status bar item when text is selected in Markdown / MDX."
+        },
+        "wrapSelection.showCodeActions": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show lightbulb Code Actions (Wrap…) for selections in Markdown / MDX."
+        },
         "wrapSelection.sortBy": {
           "type": "string",
           "enum": [

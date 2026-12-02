@@ -82,14 +82,36 @@ In the Extension Development Host window: `Ctrl+R`, or Command Palette → **Dev
 
 ## Usage
 
-1. Select text in the editor (especially Markdown / MDX).
-2. Press `Alt+M`, or run **Wrap Selection…** from the palette / context menu.
-3. Search and pick a preset (e.g. `Bold`, `Bold + Underline`, `Mark+Bold · circle · warning`).
+1. Select text in a **Markdown** or **MDX** file.
+2. Use any of:
+   - **`Alt+M`** or status bar **Wrap ▾** → **Recently used** first (if any), then Browse (**Markdown / HTML…**, **Custom Mark…**, **All presets…**)
+   - Lightbulb (Code Actions) on the selection → Wrap…
+   - Command Palette / right-click context menu
+3. Search and pick a preset (e.g. `Bold`, `Bold + Underline`, `Mark · circle · warning`).
 4. The selection is replaced with the wrapped text (all multi-cursor selections are wrapped).
 
-**Wrap with Mark…** skips the full list and walks type → color → brackets (when type is `bracket`).
+**Wrap with Mark…** skips the menu and walks type → color → brackets (when type is `bracket`).
 
 If there is no selection, a warning is shown and nothing is changed.
+
+### Selection UI (Markdown / MDX)
+
+VS Code/Cursor cannot host a Cursor-style floating popover from extensions. Closest built-ins:
+
+| UI | Behavior |
+| --- | --- |
+| Status bar **Wrap ▾** | Appears when you select text in `.md` / `.mdx` |
+| Lightbulb | Refactor actions: Wrap ▾ / Wrap Selection… / Wrap with Mark… |
+| `Alt+M` | Opens the Markdown/HTML vs Mark menu |
+
+Toggle with:
+
+```json
+{
+  "wrapSelection.showStatusBar": true,
+  "wrapSelection.showCodeActions": true
+}
+```
 
 ### Combo presets
 

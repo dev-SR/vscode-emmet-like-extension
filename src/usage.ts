@@ -9,7 +9,7 @@ export type UsageStats = Record<string, UsageEntry>;
 
 const STORAGE_KEY = "wrapSelection.usage";
 
-export const RECENT_LIMIT = 10;
+export const RECENT_LIMIT = 4;
 export const FREQUENT_LIMIT = 8;
 
 export function loadUsage(context: vscode.ExtensionContext): UsageStats {
@@ -46,37 +46,59 @@ export function getSortMode(): SortMode {
   return mode === "default" ? "default" : "recentThenFrequent";
 }
 
+/** Top N usage keys by lastUsed (most recent first). */
+export function recentKeys(
+  stats: UsageStats,
+  limit = RECENT_LIMIT
+): string[] {
+  return Object.entries(stats)
+    .filter(([, e]) => e && typeof e.lastUsed === "number")
+    .sort((a, b) => b[1].lastUsed - a[1].lastUsed)
+    .slice(0, limit)
+    .map(([key]) => key);
+}
+
 /**
  * Reorder items: Recent → Frequent → All (original order).
- * Separators are inserted when sections are non-empty.
- * Items without usage stay in their relative original order in "All".
+ * Recent is always computed when stats exist.
+ * When `includeFrequent` is false, only Recent is pinned; rest keep original order.
  */
 export function sortByUsage<T extends { key: string }>(
   items: T[],
   stats: UsageStats,
   recentLimit = RECENT_LIMIT,
-  frequentLimit = FREQUENT_LIMIT
+  frequentLimit = FREQUENT_LIMIT,
+  includeFrequent = true
 ): { section: "recent" | "frequent" | "all"; item: T }[] {
+  const byKey = new Map(items.map((i) => [i.key, i]));
+
+  // Prefer order from global recent keys so filtered lists still surface
+  // recents that exist in this list (and skip keys not in the current filter).
+  const recent: T[] = [];
+  for (const key of recentKeys(stats, recentLimit)) {
+    const item = byKey.get(key);
+    if (item) {
+      recent.push(item);
+    }
+  }
+
+  const recentKeySet = new Set(recent.map((i) => i.key));
+
   const withStats = items
     .map((item) => ({ item, entry: stats[item.key] }))
     .filter((x): x is { item: T; entry: UsageEntry } => !!x.entry);
 
-  const recent = [...withStats]
-    .sort((a, b) => b.entry.lastUsed - a.entry.lastUsed)
-    .slice(0, recentLimit)
-    .map((x) => x.item);
-
-  const recentKeys = new Set(recent.map((i) => i.key));
-
-  const frequent = [...withStats]
-    .filter((x) => !recentKeys.has(x.item.key))
-    .sort(
-      (a, b) =>
-        b.entry.count - a.entry.count ||
-        b.entry.lastUsed - a.entry.lastUsed
-    )
-    .slice(0, frequentLimit)
-    .map((x) => x.item);
+  const frequent = includeFrequent
+    ? [...withStats]
+        .filter((x) => !recentKeySet.has(x.item.key))
+        .sort(
+          (a, b) =>
+            b.entry.count - a.entry.count ||
+            b.entry.lastUsed - a.entry.lastUsed
+        )
+        .slice(0, frequentLimit)
+        .map((x) => x.item)
+    : [];
 
   const pinnedKeys = new Set([
     ...recent.map((i) => i.key),
